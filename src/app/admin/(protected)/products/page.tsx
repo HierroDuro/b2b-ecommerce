@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ProductTable } from "@/components/admin/product-table";
+import { ProductsAdminView } from "@/components/admin/products-admin-view";
 import { prisma } from "@/lib/prisma";
 import { toVariantDTOs } from "@/lib/variants";
 import type { ProductDTO } from "@/types/product";
@@ -55,7 +55,7 @@ export default async function AdminProductsPage() {
         </Button>
       </div>
 
-      <ProductTable products={products} categories={categories} />
+      <ProductsAdminView products={products} categories={categories} />
     </div>
   );
 }

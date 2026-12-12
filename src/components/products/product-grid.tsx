@@ -4,7 +4,11 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutGrid, List as ListIcon, SearchX } from "lucide-react";
 
-import { ProductCard } from "@/components/products/product-card";
+import {
+  COMPACT_CARD_SKELETON_CLASS,
+  COMPACT_GRID_CLASS,
+  CompactProductCard,
+} from "@/components/products/product-card-compact";
 import { ProductListItem } from "@/components/products/product-list-item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProductFilters } from "@/components/products/product-filters-context";
@@ -176,9 +180,9 @@ export function ProductGrid() {
                   {section.products.length !== data.products.length && (
                     <CategoryHeading name={section.name} />
                   )}
-                  <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-                    {section.products.map((product, i) => (
-                      <ProductCard key={product.id} product={product} index={i} />
+                  <div className={COMPACT_GRID_CLASS}>
+                    {section.products.map((product) => (
+                      <CompactProductCard key={product.id} product={product} />
                     ))}
                   </div>
                 </section>
@@ -239,9 +243,9 @@ function ProductGridSkeleton({ view }: { view: ViewMode }) {
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+    <div className={COMPACT_GRID_CLASS}>
       {items.map((_, i) => (
-        <Skeleton key={i} className="aspect-[3/4.2] w-full rounded-xl" />
+        <Skeleton key={i} className={COMPACT_CARD_SKELETON_CLASS} />
       ))}
     </div>
   );

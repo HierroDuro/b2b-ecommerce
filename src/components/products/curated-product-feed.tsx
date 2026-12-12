@@ -3,7 +3,11 @@
 import * as React from "react";
 import { Tag } from "lucide-react";
 
-import { ProductCard } from "@/components/products/product-card";
+import {
+  COMPACT_CARD_SKELETON_CLASS,
+  COMPACT_GRID_CLASS,
+  CompactProductCard,
+} from "@/components/products/product-card-compact";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCuratedFeed } from "@/hooks/use-curated-feed";
 
@@ -58,9 +62,9 @@ export function CuratedProductFeed() {
         {Array.from({ length: INITIAL_SECTIONS }).map((_, i) => (
           <div key={i} className="space-y-4">
             <Skeleton className="h-6 w-40" />
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            <div className={COMPACT_GRID_CLASS}>
               {Array.from({ length: 8 }).map((_, j) => (
-                <Skeleton key={j} className="aspect-[3/4.2] w-full rounded-xl" />
+                <Skeleton key={j} className={COMPACT_CARD_SKELETON_CLASS} />
               ))}
             </div>
           </div>
@@ -90,9 +94,9 @@ export function CuratedProductFeed() {
               )}
               {section.categoryName}
             </h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-              {section.products.map((product, i) => (
-                <ProductCard key={product.id} product={product} index={i} />
+            <div className={COMPACT_GRID_CLASS}>
+              {section.products.map((product) => (
+                <CompactProductCard key={product.id} product={product} />
               ))}
             </div>
           </section>

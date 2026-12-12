@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Boxes, Tag, Truck, MessageCircle, type LucideIcon } from "lucide-react";
 
 import { FilterPanelContent } from "@/components/products/filter-panel-content";
+import { CompactProductCard } from "@/components/products/product-card-compact";
 import { useProductFilters } from "@/components/products/product-filters-context";
-import { formatCurrency } from "@/lib/utils";
 import type { BrandOptionDTO, CategoryDTO, ProductDTO } from "@/types/product";
 
 interface HeroProps {
@@ -99,27 +98,7 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
         <div className="mt-6 lg:hidden">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {showcase.map((product) => (
-              <Link
-                key={product.id}
-                href={`/productos/${product.id}`}
-                className="overflow-hidden rounded-lg border border-border bg-card p-2 shadow-soft transition-transform active:scale-95 sm:p-3"
-              >
-                <div className="relative aspect-square w-full overflow-hidden rounded-md bg-white">
-                  <Image
-                    src={product.imageUrl}
-                    alt={product.name}
-                    fill
-                    sizes="140px"
-                    className="object-contain p-2"
-                  />
-                </div>
-                <p className="mt-1.5 line-clamp-1 text-[11px] font-medium text-foreground sm:text-xs">
-                  {product.name}
-                </p>
-                <p className="text-xs font-bold text-primary sm:text-sm">
-                  {formatCurrency(product.price)}
-                </p>
-              </Link>
+              <CompactProductCard key={product.id} product={product} badges={false} showOriginalPrice={false} />
             ))}
           </div>
         </div>
@@ -166,17 +145,8 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
   );
 }
 
+/** La casilla de "Lo más barato" es la misma que usa todo el catálogo
+ * (ver product-card-compact.tsx), así todas miden igual. */
 function ShowcaseCard({ product }: { product: ProductDTO }) {
-  return (
-    <Link
-      href={`/productos/${product.id}`}
-      className="block overflow-hidden rounded-xl border border-border bg-card p-2.5 shadow-card transition-transform hover:z-10 hover:scale-105"
-    >
-      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
-        <Image src={product.imageUrl} alt={product.name} fill sizes="180px" className="object-contain p-2.5" />
-      </div>
-      <p className="mt-2 line-clamp-1 text-xs font-semibold text-foreground">{product.name}</p>
-      <p className="text-sm font-bold text-primary">{formatCurrency(product.price)}</p>
-    </Link>
-  );
+  return <CompactProductCard product={product} badges={false} showOriginalPrice={false} />;
 }
