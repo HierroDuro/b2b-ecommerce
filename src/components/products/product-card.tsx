@@ -19,7 +19,7 @@ interface ProductCardProps {
 }
 
 /**
- * Product card: image gallery, "Destacado"/"Oferta"/"Disponible" badges,
+ * Product card: image gallery, "Destacado"/"Oferta"/"Stock" badges,
  * name, short description, price and a "Consultar" action. This is a
  * catalog, not a store — there is no cart/buy flow, only an inquiry, and it
  * stays open even when out of stock (e.g. to ask when it's back). Hover/
@@ -81,7 +81,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             variant={outOfStock ? "brand" : "success"}
             className="px-1.5 py-0.5 text-[9px] shadow-soft lg:px-2.5 lg:py-1 lg:text-xs"
           >
-            {outOfStock ? "Consultar entrega" : "Disponible"}
+            {outOfStock ? "Consultar stock" : "Stock"}
           </Badge>
         </div>
         <Image

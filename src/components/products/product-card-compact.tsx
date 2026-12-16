@@ -10,7 +10,7 @@ import type { ProductDTO } from "@/types/product";
 
 interface CompactProductCardProps {
   product: ProductDTO;
-  /** Chapitas "Consultar entrega" (sin stock) / "Oferta" sobre la foto. El hero las deja afuera. */
+  /** Chapitas "Stock" / "Consultar stock" / "Oferta" sobre la foto. El hero las deja afuera. */
   badges?: boolean;
   /** Precio tachado cuando está en oferta. */
   showOriginalPrice?: boolean;
@@ -27,8 +27,7 @@ interface CompactProductCardProps {
 
 /**
  * Casilla compacta de producto: foto cuadrada sobre fondo blanco, nombre en una
- * sola línea y precio. Es la misma casilla que usa el hero en "Lo más barato de
- * la tienda"; el catálogo, la búsqueda y las ofertas la reutilizan para que
+ * sola línea y precio. Es la misma casilla que usa el hero en "Lo más barato"; el catálogo, la búsqueda y las ofertas la reutilizan para que
  * todas midan igual. El detalle completo (descripción, consulta) está en la
  * página del producto.
  */
@@ -62,18 +61,21 @@ export function CompactProductCard({
     <>
       {/* Fondo blanco fijo (no cambia con el tema): las fotos son sobre blanco. */}
       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
-        {badges && (outOfStock || product.isOnSale) && (
+        {badges && (
           <div className="absolute left-1 top-1 z-10 flex flex-col items-start gap-0.5">
             {product.isOnSale && (
               <span className="rounded-full bg-destructive px-1.5 py-0.5 text-[9px] font-semibold leading-none text-destructive-foreground shadow-soft sm:text-[10px]">
                 Oferta
               </span>
             )}
-            {outOfStock && (
-              <span className="whitespace-nowrap rounded-full bg-[hsl(var(--brand-blue))] px-1 py-0.5 text-[7.5px] font-semibold leading-none text-white shadow-soft sm:px-1.5 sm:text-[10px]">
-                Consultar entrega
-              </span>
-            )}
+            <span
+              className={cn(
+                "whitespace-nowrap rounded-full px-1 py-0.5 text-[7.5px] font-semibold leading-none text-white shadow-soft sm:px-1.5 sm:text-[10px]",
+                outOfStock ? "bg-[hsl(var(--brand-blue))]" : "bg-emerald-600",
+              )}
+            >
+              {outOfStock ? "Consultar stock" : "Stock"}
+            </span>
           </div>
         )}
         <Image

@@ -20,7 +20,7 @@ const badgeVariants = cva(
         // "Oferta" badge (destructive) since a product can be both on sale
         // and out of stock at once.
         danger: "border-transparent bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
-        // "Consultar entrega" (producto sin stock): azul del logo.
+        // "Consultar stock" (producto sin stock): azul del logo.
         brand: "border-transparent bg-[hsl(var(--brand-blue))] text-white",
       },
     },

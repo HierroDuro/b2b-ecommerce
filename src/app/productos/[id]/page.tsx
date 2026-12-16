@@ -22,8 +22,8 @@ interface ProductPageParams {
 /**
  * Same visibility rule as the public catalog API (see /api/products): only
  * an inactive product (an explicit admin toggle) is hidden from customers.
- * Out-of-stock products still get a page — see the "Disponible"/"No
- * disponible" badge below — since Consultar stays open on them (e.g. to
+ * Out-of-stock products still get a page — see the "Stock"/"Consultar
+ * stock" badge below — since Consultar stays open on them (e.g. to
  * ask when they'll be back in stock).
  */
 async function getVisibleProduct(id: string) {
@@ -195,7 +195,7 @@ export default async function ProductPage({ params }: ProductPageParams) {
                 </Badge>
               )}
               <Badge variant={product.stock > 0 ? "success" : "brand"} className="px-2.5 py-1">
-                {product.stock > 0 ? "Disponible" : "Consultar entrega"}
+                {product.stock > 0 ? "Stock" : "Consultar stock"}
               </Badge>
               <Badge variant="outline">{product.category.name}</Badge>
             </div>

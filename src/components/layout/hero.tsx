@@ -107,10 +107,6 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
             }}
           />
 
-          <p className="relative mb-4 text-sm font-semibold text-foreground">
-            Lo más barato de la tienda
-          </p>
-
           <div className="relative grid grid-cols-3 gap-3">
             {showcase.map((product) => (
               <ShowcaseCard key={product.id} product={product} />
