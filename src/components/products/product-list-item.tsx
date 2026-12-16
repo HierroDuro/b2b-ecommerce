@@ -48,8 +48,8 @@ export function ProductListItem({ product, index = 0 }: { product: ProductDTO; i
               Oferta
             </Badge>
           )}
-          <Badge variant={outOfStock ? "danger" : "success"} className="px-2 py-0 text-[10px]">
-            {outOfStock ? "Agotado" : "Disponible"}
+          <Badge variant={outOfStock ? "brand" : "success"} className="px-2 py-0 text-[10px]">
+            {outOfStock ? "Consultar entrega" : "Disponible"}
           </Badge>
         </div>
       </div>

@@ -3,13 +3,11 @@
 import * as React from "react";
 import { Tag } from "lucide-react";
 
-import {
-  COMPACT_CARD_SKELETON_CLASS,
-  COMPACT_GRID_CLASS,
-  CompactProductCard,
-} from "@/components/products/product-card-compact";
+import { CompactProductCard } from "@/components/products/product-card-compact";
+import { COMPACT_CARD_SKELETON_CLASS, COMPACT_GRID_CLASS } from "@/lib/compact-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCuratedFeed } from "@/hooks/use-curated-feed";
+import { memoryToRestore, saveMemory } from "@/lib/catalog-memory";
 
 /** How many sections are visible up front, and how many more get revealed
  * each time the sentinel at the bottom scrolls into view. */
@@ -27,7 +25,15 @@ const SECTIONS_PER_REVEAL = 2;
  */
 export function CuratedProductFeed() {
   const { data, isLoading, isError } = useCuratedFeed();
-  const [visibleCount, setVisibleCount] = React.useState(INITIAL_SECTIONS);
+  // Al volver desde un producto con la flecha "atrás", se parte de las mismas
+  // secciones que ya tenías desplegadas (ver lib/catalog-memory.ts).
+  const [visibleCount, setVisibleCount] = React.useState(() =>
+    Math.max(INITIAL_SECTIONS, memoryToRestore().sections ?? INITIAL_SECTIONS),
+  );
+
+  React.useEffect(() => {
+    saveMemory({ sections: visibleCount });
+  }, [visibleCount]);
   const sentinelRef = React.useRef<HTMLDivElement>(null);
 
   const totalSections = data?.sections.length ?? 0;

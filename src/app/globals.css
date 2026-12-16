@@ -10,7 +10,8 @@
  */
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    /* Fondo gris claro de la página; las casillas (--card) quedan blancas encima. */
+    --background: 220 13% 82%;
     --foreground: 222 20% 12%;
 
     --card: 0 0% 100%;
@@ -52,10 +53,17 @@
        of the UI (buttons, links, focus rings) is unaffected. */
     --aurora-1: 241 65% 27%; /* deep indigo, echoes --primary */
     --aurora-2: 228 85% 58%; /* brighter interactive blue */
+
+    /* Azul del logo de Fitotecno (#0038A8): marco de las casillas de producto y
+       etiqueta "Consultar entrega". */
+    --brand-blue: 220 100% 33%;
   }
 
   .dark {
-    --background: 222 24% 8%;
+    /* Gris oscuro suave (no negro) de fondo; las casillas quedan más oscuras encima. */
+    --background: 220 9% 23%;
+    /* El azul del logo, algo más claro para que se vea sobre el fondo oscuro. */
+    --brand-blue: 220 100% 52%;
     --foreground: 210 20% 94%;
 
     --card: 222 22% 11%;

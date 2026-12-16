@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { AutoScroller } from "@/components/layout/auto-scroller";
+import { useProductFilters } from "@/components/products/product-filters-context";
 import { brandSlug } from "@/lib/brand-slug";
 import { brandLogos } from "@/lib/brand-logos";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,8 @@ export function BrandsBar({
   activeSlug?: string;
   className?: string;
 }) {
+  const { clearAll } = useProductFilters();
+
   // Two spellings of one brand (same slug) share a single link.
   const merged = React.useMemo(() => {
     const bySlug = new Map<string, BrandOptionDTO>();
@@ -54,6 +57,10 @@ export function BrandsBar({
           return (
             <Link
               href={`/marcas/${slug}`}
+              // Entrar a una marca desactiva los filtros y la búsqueda que hubiera,
+              // para que se vean todos sus productos (y al volver al inicio no
+              // quede un filtro viejo puesto).
+              onClick={clearAll}
               draggable={false}
               aria-label={brand.name}
               title={brand.name}

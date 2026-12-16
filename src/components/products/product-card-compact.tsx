@@ -8,20 +8,9 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { lowestPrice } from "@/lib/variants";
 import type { ProductDTO } from "@/types/product";
 
-/**
- * Cuando una grilla de casillas compactas ocupa el ancho completo en pantallas
- * grandes, cada casilla mide exactamente lo mismo que las de "Lo más barato de
- * la tienda" del hero (203 px de ancho). En teléfono y tablet son 3 por fila.
- */
-export const COMPACT_GRID_CLASS =
-  "grid grid-cols-3 gap-2 sm:gap-3 lg:[grid-template-columns:repeat(auto-fill,203px)]";
-
-/** Alto de las casillas de carga (skeleton): igual al de una casilla real en escritorio. */
-export const COMPACT_CARD_SKELETON_CLASS = "h-[247px] w-full rounded-xl";
-
 interface CompactProductCardProps {
   product: ProductDTO;
-  /** Chapitas "Agotado" / "Oferta" sobre la foto. El hero las deja afuera. */
+  /** Chapitas "Consultar entrega" (sin stock) / "Oferta" sobre la foto. El hero las deja afuera. */
   badges?: boolean;
   /** Precio tachado cuando está en oferta. */
   showOriginalPrice?: boolean;
@@ -62,7 +51,8 @@ export function CompactProductCard({
   const strikePrice = showOriginalPrice && product.isOnSale ? product.originalPrice : null;
 
   const cardClass = cn(
-    "block min-w-0 overflow-hidden rounded-xl border border-border bg-card p-2 shadow-card transition-transform hover:z-10 hover:scale-105 active:scale-95 sm:p-2.5",
+    // Marco del azul del logo (--brand-blue, ver globals.css).
+    "block min-w-0 overflow-hidden rounded-xl border-2 border-[hsl(var(--brand-blue))] bg-card p-2 shadow-card transition-transform hover:z-10 hover:scale-105 active:scale-95 sm:p-2.5",
     onSelect && "w-full cursor-pointer text-left",
     dimmed && "opacity-60 saturate-50",
     className,
@@ -80,8 +70,8 @@ export function CompactProductCard({
               </span>
             )}
             {outOfStock && (
-              <span className="rounded-full bg-slate-800/85 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white shadow-soft sm:text-[10px]">
-                Agotado
+              <span className="whitespace-nowrap rounded-full bg-[hsl(var(--brand-blue))] px-1 py-0.5 text-[7.5px] font-semibold leading-none text-white shadow-soft sm:px-1.5 sm:text-[10px]">
+                Consultar entrega
               </span>
             )}
           </div>

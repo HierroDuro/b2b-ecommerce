@@ -6,7 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { BrandsBar } from "@/components/layout/brands-bar";
-import { ProductCard } from "@/components/products/product-card";
+import { CompactProductCard } from "@/components/products/product-card-compact";
+import { COMPACT_GRID_CLASS } from "@/lib/compact-card";
 import { prisma } from "@/lib/prisma";
 import { brandSlug } from "@/lib/brand-slug";
 import { getStorefrontBrands } from "@/lib/catalog-brands";
@@ -101,9 +102,9 @@ export default async function BrandPage({ params }: BrandPageParams) {
           {products.length === 1 ? "producto" : "productos"} de esta marca
         </p>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {products.map((product, i) => (
-            <ProductCard key={product.id} product={product} index={i} />
+        <div className={COMPACT_GRID_CLASS}>
+          {products.map((product) => (
+            <CompactProductCard key={product.id} product={product} />
           ))}
         </div>
       </main>

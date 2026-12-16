@@ -58,12 +58,18 @@ export function ProductFiltersProvider({ children }: { children: React.ReactNode
   }, []);
 
   const toggleBrand = React.useCallback((brand: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      brands: prev.brands.includes(brand)
-        ? prev.brands.filter((b) => b !== brand)
-        : [...prev.brands, brand],
-    }));
+    setFilters((prev) => {
+      if (prev.brands.includes(brand)) {
+        return { ...prev, brands: prev.brands.filter((b) => b !== brand) };
+      }
+      // Elegir una marca mientras hay otro filtro activo (categoría, oferta,
+      // destacados o una búsqueda) desactiva esos filtros y muestra TODOS los
+      // productos de la marca. Entre marcas sí se pueden sumar varias.
+      const otherFilterActive =
+        prev.categorySlugs.length > 0 || prev.onSale || prev.featuredOnly || prev.search.trim() !== "";
+      if (otherFilterActive) return { ...initialState, brands: [brand] };
+      return { ...prev, brands: [...prev.brands, brand] };
+    });
   }, []);
 
   const setOnSale = React.useCallback(

@@ -8,9 +8,12 @@ import { Footer } from "@/components/layout/footer";
 import { Badge } from "@/components/ui/badge";
 import { ProductVariantPanel } from "@/components/products/product-variant-panel";
 import { ProductImageGallery } from "@/components/products/product-image-gallery";
+import { CompactProductCard } from "@/components/products/product-card-compact";
 import { prisma } from "@/lib/prisma";
+import { COMPACT_GRID_CLASS } from "@/lib/compact-card";
 import { toVariantDTOs } from "@/lib/variants";
 import { siteConfig } from "@/config/site";
+import type { ProductDTO } from "@/types/product";
 
 interface ProductPageParams {
   params: Promise<{ id: string }>;
@@ -32,6 +35,68 @@ async function getVisibleProduct(id: string) {
       variants: { orderBy: { order: "asc" } },
     },
   });
+}
+
+/** Cuántos productos se muestran debajo del producto, para seguir mirando. */
+const RELATED_COUNT = 10;
+
+/** Mezcla una lista al azar (Fisher-Yates). */
+function shuffle<T>(items: T[]): T[] {
+  const list = [...items];
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j]!, list[i]!];
+  }
+  return list;
+}
+
+/**
+ * Productos para seguir viendo: una selección variada de TODO el catálogo (no solo
+ * de la categoría del producto que se está mirando). Se reparte de a uno por
+ * categoría, al azar, para que se vea la mayor variedad posible, y cambia en
+ * cada visita. Se dejan afuera los que todavía no tienen precio.
+ */
+async function getRelatedProducts(currentId: string): Promise<ProductDTO[]> {
+  const pool = await prisma.product.findMany({
+    where: { isActive: true, id: { not: currentId }, price: { gt: 0 } },
+    select: { id: true, categoryId: true },
+  });
+
+  const byCategory = new Map<string, string[]>();
+  for (const p of pool) byCategory.set(p.categoryId, [...(byCategory.get(p.categoryId) ?? []), p.id]);
+  const queues = shuffle([...byCategory.values()].map((ids) => shuffle(ids)));
+
+  const ids: string[] = [];
+  while (ids.length < RELATED_COUNT && queues.some((q) => q.length > 0)) {
+    for (const queue of queues) {
+      const next = queue.pop();
+      if (next && ids.length < RELATED_COUNT) ids.push(next);
+    }
+  }
+  if (ids.length === 0) return [];
+
+  const rows = await prisma.product.findMany({
+    where: { id: { in: ids } },
+    include: {
+      category: { select: { id: true, name: true, slug: true } },
+      images: { orderBy: { order: "asc" } },
+      variants: { orderBy: { order: "asc" } },
+    },
+  });
+  // Mantener el orden mezclado que se eligió arriba.
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => ({
+      ...p,
+      price: Number(p.price),
+      originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+      images: p.images.map((i) => i.url),
+      variants: toVariantDTOs(p.variants),
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    }));
 }
 
 export async function generateMetadata({ params }: ProductPageParams): Promise<Metadata> {
@@ -67,6 +132,7 @@ export default async function ProductPage({ params }: ProductPageParams) {
 
   if (!product) notFound();
 
+  const related = await getRelatedProducts(product.id);
   const gallery = [product.imageUrl, ...product.images.map((i) => i.url)];
   const price = Number(product.price);
   const originalPrice = product.originalPrice ? Number(product.originalPrice) : null;
@@ -112,10 +178,10 @@ export default async function ProductPage({ params }: ProductPageParams) {
           <span className="truncate text-foreground">{product.name}</span>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid items-start gap-10 lg:grid-cols-2">
           <ProductImageGallery images={gallery} alt={product.name} />
 
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               {product.isFeatured && (
                 <Badge variant="highlight" className="gap-1 px-2.5 py-1">
@@ -128,8 +194,8 @@ export default async function ProductPage({ params }: ProductPageParams) {
                   Oferta
                 </Badge>
               )}
-              <Badge variant={product.stock > 0 ? "success" : "danger"} className="px-2.5 py-1">
-                {product.stock > 0 ? "Disponible" : "Agotado"}
+              <Badge variant={product.stock > 0 ? "success" : "brand"} className="px-2.5 py-1">
+                {product.stock > 0 ? "Disponible" : "Consultar entrega"}
               </Badge>
               <Badge variant="outline">{product.category.name}</Badge>
             </div>
@@ -154,12 +220,33 @@ export default async function ProductPage({ params }: ProductPageParams) {
 
             <div className="mt-4 border-t border-border pt-4">
               <h2 className="text-sm font-semibold text-foreground">Descripción</h2>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                 {product.description}
               </p>
             </div>
           </div>
         </div>
+
+        {related.length > 0 && (
+          <section aria-labelledby="mas-productos" className="mt-5 border-t border-border pt-5">
+            <h2
+              id="mas-productos"
+              className="mb-5 flex items-center gap-2.5 text-lg font-semibold tracking-tight text-foreground"
+            >
+              <span
+                aria-hidden
+                className="h-6 w-1.5 rounded-full bg-gradient-to-b from-[hsl(var(--aurora-1))] to-[hsl(var(--aurora-2))]"
+              />
+              Más productos para ver
+            </h2>
+            {/* En celular se muestran 9 (3 filas completas); desde lg, los 10 (2 filas de 5). */}
+            <div className={COMPACT_GRID_CLASS + " [&>*:nth-child(n+10)]:hidden lg:[&>*:nth-child(n+10)]:block"}>
+              {related.map((item) => (
+                <CompactProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </div>

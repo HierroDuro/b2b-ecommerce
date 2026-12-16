@@ -78,10 +78,10 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
             </Badge>
           )}
           <Badge
-            variant={outOfStock ? "danger" : "success"}
+            variant={outOfStock ? "brand" : "success"}
             className="px-1.5 py-0.5 text-[9px] shadow-soft lg:px-2.5 lg:py-1 lg:text-xs"
           >
-            {outOfStock ? "Agotado" : "Disponible"}
+            {outOfStock ? "Consultar entrega" : "Disponible"}
           </Badge>
         </div>
         <Image

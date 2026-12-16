@@ -1,5 +1,6 @@
 "use client";
 
+import { CatalogScrollMemory } from "@/components/layout/catalog-scroll-memory";
 import { OffersMarquee } from "@/components/layout/offers-marquee";
 import { Storefront } from "@/components/products/storefront";
 import { useProductFilters } from "@/components/products/product-filters-context";
@@ -31,6 +32,7 @@ export function CatalogSection({
   if (isSearching) {
     return (
       <>
+        <CatalogScrollMemory />
         <Storefront categories={categories} brands={brands} />
         <div className="mt-14">
           <OffersMarquee offers={offers} />
@@ -41,6 +43,7 @@ export function CatalogSection({
 
   return (
     <>
+      <CatalogScrollMemory />
       <OffersMarquee offers={offers} />
       <Storefront categories={categories} brands={brands} />
     </>

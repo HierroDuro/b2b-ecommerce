@@ -6,7 +6,8 @@ import { Pencil, Search, SearchX, Star, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { ProductQuickEditDialog, type ProductPatch } from "@/components/admin/product-quick-edit-dialog";
-import { COMPACT_GRID_CLASS, CompactProductCard } from "@/components/products/product-card-compact";
+import { CompactProductCard } from "@/components/products/product-card-compact";
+import { COMPACT_GRID_CLASS } from "@/lib/compact-card";
 import { productSearchScore } from "@/lib/fuzzy-search";
 import { cn } from "@/lib/utils";
 import type { ProductDTO } from "@/types/product";

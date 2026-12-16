@@ -4,15 +4,13 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutGrid, List as ListIcon, SearchX } from "lucide-react";
 
-import {
-  COMPACT_CARD_SKELETON_CLASS,
-  COMPACT_GRID_CLASS,
-  CompactProductCard,
-} from "@/components/products/product-card-compact";
+import { CompactProductCard } from "@/components/products/product-card-compact";
+import { COMPACT_CARD_SKELETON_CLASS, COMPACT_GRID_CLASS } from "@/lib/compact-card";
 import { ProductListItem } from "@/components/products/product-list-item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProductFilters } from "@/components/products/product-filters-context";
 import { useProducts } from "@/hooks/use-products";
+import { memoryToRestore, saveMemory } from "@/lib/catalog-memory";
 import { cn } from "@/lib/utils";
 import type { ProductDTO } from "@/types/product";
 
@@ -93,7 +91,11 @@ function categoryNameMatchRatio(query: string, categoryName: string): number {
 export function ProductGrid() {
   const { filters } = useProductFilters();
   const { data, isLoading, isError } = useProducts(filters);
-  const [view, setView] = React.useState<ViewMode>("grid");
+  const [view, setView] = React.useState<ViewMode>(() => memoryToRestore().view ?? "grid");
+
+  React.useEffect(() => {
+    saveMemory({ view });
+  }, [view]);
 
   const sections = React.useMemo(
     () => (data ? groupByCategory(data.products, filters.search) : []),

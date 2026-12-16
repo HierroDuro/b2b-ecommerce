@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Boxes, Tag, Truck, MessageCircle, type LucideIcon } from "lucide-react";
 
 import { FilterPanelContent } from "@/components/products/filter-panel-content";
 import { CompactProductCard } from "@/components/products/product-card-compact";
@@ -15,13 +13,6 @@ interface HeroProps {
   categories: CategoryDTO[];
   brands: BrandOptionDTO[];
 }
-
-const valueProps: { icon: LucideIcon; label: string }[] = [
-  { icon: Boxes, label: "Catálogo amplio" },
-  { icon: Tag, label: "Precios competitivos" },
-  { icon: Truck, label: "Envíos" },
-  { icon: MessageCircle, label: "Atención directa" },
-];
 
 /**
  * Homepage hero: a two-column, conversion-first fold. Left side answers
@@ -37,14 +28,22 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
   // The desktop filters live up here now (under the headline), far above the
   // results grid — so when a filter gets turned on, jump down to the catalog
   // instead of leaving the person looking at an unchanged hero.
-  const { activeFilterCount } = useProductFilters();
+  const { filters, activeFilterCount } = useProductFilters();
+  // Qué filtros hay puestos (sin la búsqueda): sirve para notar que una marca
+  // reemplazó a otro filtro aunque la cantidad total siga igual.
+  const filterKey = `${filters.categorySlugs.join(",")}|${filters.brands.join(",")}|${filters.onSale}|${filters.featuredOnly}`;
   const previousCount = React.useRef(activeFilterCount);
+  const previousKey = React.useRef(filterKey);
   React.useEffect(() => {
-    if (activeFilterCount > previousCount.current && window.matchMedia("(min-width: 1024px)").matches) {
+    const increased = activeFilterCount > previousCount.current;
+    const replaced =
+      activeFilterCount > 0 && activeFilterCount === previousCount.current && filterKey !== previousKey.current;
+    if ((increased || replaced) && window.matchMedia("(min-width: 1024px)").matches) {
       document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     previousCount.current = activeFilterCount;
-  }, [activeFilterCount]);
+    previousKey.current = filterKey;
+  }, [activeFilterCount, filterKey]);
 
   return (
     <section className="grid gap-6 py-5 sm:py-8 lg:grid-cols-[1fr_1.35fr] lg:items-start lg:gap-16 lg:pb-14 lg:pt-4">
@@ -53,38 +52,16 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
-          Librería e imprenta · Microcentro, CABA
-        </span>
-
         {/* Headline hidden on purpose, but kept for screen readers and SEO. */}
         <h1 className="sr-only">Todo lo que tu empresa necesita, en un solo proveedor.</h1>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
-          <Link
-            href="#catalogo"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition-transform hover:scale-[1.03]"
-          >
-            Ver catálogo
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          {/* Botón "Conocé nuestros servicios" (/servicios) oculto momentáneamente. */}
-        </div>
-
-        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 sm:mt-10 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8 sm:gap-y-3">
-          {valueProps.map(({ icon: Icon, label }) => (
-            <div key={label} className="flex items-center gap-2">
-              <Icon className="h-4 w-4 shrink-0 text-primary" />
-              <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">{label}</span>
-            </div>
-          ))}
-        </dl>
+        {/* Botones "Ver catálogo" y "Conocé nuestros servicios" (/servicios) quitados a pedido. */}
 
         {/* Desktop filters, right under the headline block. Capped height with
             its own scroll so a long category/brand list never pushes the page
             taller than the showcase panel next to it. Phones/tablets keep the
             "Filtros" dialog above the results instead. */}
-        <div className="mt-8 hidden lg:block">
+        <div className="hidden lg:block">
           <div className="rounded-xl border border-border bg-card p-5 shadow-soft">
             <FilterPanelContent categories={categories} brands={brands} showTitle={false} compact />
           </div>
@@ -95,7 +72,7 @@ export function Hero({ showcaseProducts, categories, brands }: HeroProps) {
             the 9 items into 3 rows on their own) instead of the desktop's
             bigger showcase panel — that one needs the extra width of the
             two-column desktop grid to be worth the space. */}
-        <div className="mt-6 lg:hidden">
+        <div className="lg:hidden">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {showcase.map((product) => (
               <CompactProductCard key={product.id} product={product} badges={false} showOriginalPrice={false} />
