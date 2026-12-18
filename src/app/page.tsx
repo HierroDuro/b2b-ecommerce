@@ -4,10 +4,12 @@ import { Hero } from "@/components/layout/hero";
 import { CatalogSection } from "@/components/layout/catalog-section";
 import { HideWhileSearching } from "@/components/layout/hide-while-searching";
 import { BrandsBar } from "@/components/layout/brands-bar";
+import { DesksSection } from "@/components/layout/desks-section";
 import { SearchBar } from "@/components/products/search-bar";
 import { prisma } from "@/lib/prisma";
 import { getStorefrontBrands } from "@/lib/catalog-brands";
 import { toVariantDTOs } from "@/lib/variants";
+import { DESKS_CATEGORY_SLUG } from "@/lib/desks";
 import type { CategoryDTO, ProductDTO } from "@/types/product";
 
 // Product data changes often (stock, prices), so this page revalidates
@@ -82,12 +84,35 @@ async function getShowcaseProducts(): Promise<ProductDTO[]> {
   }));
 }
 
+/** Los escritorios de la sección propia de la portada, del más barato al más caro. */
+async function getDeskProducts(): Promise<ProductDTO[]> {
+  const products = await prisma.product.findMany({
+    where: { isActive: true, category: { slug: DESKS_CATEGORY_SLUG } },
+    orderBy: { price: "asc" },
+    include: {
+      category: { select: { id: true, name: true, slug: true } },
+      images: { orderBy: { order: "asc" } },
+      variants: { orderBy: { order: "asc" } },
+    },
+  });
+  return products.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+    images: p.images.map((i) => i.url),
+    variants: toVariantDTOs(p.variants),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  }));
+}
+
 export default async function HomePage() {
-  const [categories, brands, onSaleProducts, showcaseProducts] = await Promise.all([
+  const [categories, brands, onSaleProducts, showcaseProducts, deskProducts] = await Promise.all([
     getCategories(),
     getStorefrontBrands(),
     getOnSaleProducts(),
     getShowcaseProducts(),
+    getDeskProducts(),
   ]);
 
   return (
@@ -107,6 +132,8 @@ export default async function HomePage() {
           <BrandsBar brands={brands} />
           <Hero showcaseProducts={showcaseProducts} categories={categories} brands={brands} />
         </HideWhileSearching>
+
+        <DesksSection products={deskProducts} />
 
         <div id="catalogo" className="scroll-mt-[calc(var(--header-h)+16px)]">
           <CatalogSection categories={categories} brands={brands} offers={onSaleProducts} />

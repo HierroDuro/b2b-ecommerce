@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { toVariantDTOs } from "@/lib/variants";
 import { sortAvailableFirst } from "@/lib/utils";
+import { DESKS_CATEGORY_SLUG } from "@/lib/desks";
 import type { CategoryDTO, CuratedFeedResponse, CuratedSection, ProductDTO } from "@/types/product";
 
 /** Categories that rotate through the homepage feed in this fixed order,
@@ -33,7 +34,11 @@ const CHUNK_SIZE = 12;
  * section further down — intentional duplication, not a bug.
  */
 export async function GET() {
-  const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
+  // Los escritorios no van en este feed: tienen su propia sección en la portada.
+  const categories = await prisma.category.findMany({
+    where: { slug: { not: DESKS_CATEGORY_SLUG } },
+    orderBy: { name: "asc" },
+  });
 
   const productsByCategory = new Map<string, ProductDTO[]>();
   for (const category of categories) {
